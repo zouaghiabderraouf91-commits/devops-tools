@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps Tools — أدوات مجانية للمطورين</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:monospace;background:#0d1117;color:#c9d1d9;min-height:100vh}
+.hero{text-align:center;padding:3rem 1rem 2rem}
+.hero h1{font-size:2rem;font-weight:600;color:#58a6ff;margin-bottom:8px}
+.hero p{font-size:1rem;color:#8b949e}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding:0 2rem 2rem;max-width:1000px;margin:0 auto}
+.tool-card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:1.2rem;cursor:pointer;transition:border-color 0.2s}
+.tool-card:hover{border-color:#58a6ff}
+.tool-card.active{border:2px solid #58a6ff}
+.tool-icon{font-size:2rem;margin-bottom:8px}
+.tool-name{font-size:1rem;font-weight:600;color:#f0f6fc;margin-bottom:4px}
+.tool-desc{font-size:0.8rem;color:#8b949e}
+.workspace{background:#161b22;border:1px solid #30363d;border-radius:8px;margin:0 2rem 2rem;padding:1.5rem;display:none;max-width:1000px;margin-left:auto;margin-right:auto}
+.workspace.active{display:block}
+.ws-title{font-size:1.1rem;font-weight:600;color:#58a6ff;margin-bottom:1rem}
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:0.8rem;color:#8b949e;margin-bottom:4px}
+.form-row select,.form-row input{width:100%;background:#0d1117;border:1px solid #30363d;color:#c9d1d9;padding:8px;border-radius:6px;font-family:monospace;font-size:0.85rem}
+.btn-generate{margin-top:1rem;background:#238636;color:#fff;border:none;padding:10px 20px;border-radius:6px;cursor:pointer;font-family:monospace;font-size:0.9rem}
+.btn-generate:hover{background:#2ea043}
+.output{margin-top:1.5rem;display:none}
+.output-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.output-label{font-size:0.8rem;color:#8b949e}
+.copy-btn{background:#21262d;color:#c9d1d9;border:1px solid #30363d;padding:4px 12px;border-radius:6px;cursor:pointer;font-family:monospace;font-size:0.8rem}
+.copy-btn:hover{background:#30363d}
+.code-block{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:1rem;font-size:0.8rem;color:#c9d1d9;white-space:pre-wrap;overflow-x:auto;line-height:1.6;max-height:400px;overflow-y:auto;text-align:left;direction:ltr}
+footer{text-align:center;padding:2rem;color:#8b949e;font-size:0.8rem}
+footer a{color:#58a6ff;text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>⚙️ DevOps Tools</h1>
+  <p>أدوات مجانية لمطوري DevOps — ولّد ملفات الإعداد بسرعة</p>
+</div>
+
+<div class="tools-grid">
+  <div class="tool-card" onclick="showTool('dockerfile',this)">
+    <div class="tool-icon">🐳</div>
+    <div class="tool-name">Dockerfile Generator</div>
+    <div class="tool-desc">ولّد Dockerfile جاهز حسب لغتك</div>
+  </div>
+  <div class="tool-card" onclick="showTool('compose',this)">
+    <div class="tool-icon">📦</div>
+    <div class="tool-name">Compose Generator</div>
+    <div class="tool-desc">ولّد docker-compose.yml جاهز</div>
+  </div>
+  <div class="tool-card" onclick="showTool('nginx',this)">
+    <div class="tool-icon">🌐</div>
+    <div class="tool-name">Nginx Config</div>
+    <div class="tool-desc">ولّد nginx.conf مع Reverse Proxy</div>
+  </div>
+  <div class="tool-card" onclick="showTool('gitignore',this)">
+    <div class="tool-icon">🔧</div>
+    <div class="tool-name">.gitignore Generator</div>
+    <div class="tool-desc">ولّد .gitignore حسب مشروعك</div>
+  </div>
+  <div class="tool-card" onclick="showTool('cicd',this)">
+    <div class="tool-icon">🚀</div>
+    <div class="tool-name">CI/CD Pipeline</div>
+    <div class="tool-desc">ولّد GitHub Actions workflow</div>
+  </div>
+</div>
+
+<div class="workspace" id="ws-dockerfile">
+  <div class="ws-title">🐳 Dockerfile Generator</div>
+  <div class="form-row"><label>لغة البرمجة</label>
+    <select id="df-lang">
+      <option value="python">Python</option>
+      <option value="node">Node.js</option>
+      <option value="php">PHP (Laravel)</option>
+      <option value="go">Go</option>
+      <option value="java">Java</option>
+    </select>
+  </div>
+  <div class="form-row"><label>اسم التطبيق</label><input type="text" id="df-name" value="myapp"></div>
+  <div class="form-row"><label>Port</label><input type="text" id="df-port" value="8000"></div>
+  <button class="btn-generate" onclick="generateDockerfile()">⚡ ولّد Dockerfile</button>
+  <div class="output" id="out-dockerfile">
+    <div class="output-header"><span class="output-label">Dockerfile</span><button class="copy-btn" onclick="copyCode('code-dockerfile')">📋 نسخ</button></div>
+    <pre class="code-block" id="code-dockerfile"></pre>
+  </div>
+</div>
+
+<div class="workspace" id="ws-compose">
+  <div class="ws-title">📦 Docker Compose Generator</div>
+  <div class="form-row"><label>اسم المشروع</label><input type="text" id="dc-name" value="myproject"></div>
+  <div class="form-row"><label>Services (اختر ما تريد)</label>
+    <select id="dc-services" multiple style="height:120px">
+      <option value="app" selected>App</option>
+      <option value="nginx" selected>Nginx</option>
+      <option value="postgres">PostgreSQL</option>
+      <option value="redis">Redis</option>
+      <option value="prometheus">Prometheus</option>
+      <option value="grafana">Grafana</option>
+    </select>
+  </div>
+  <button class="btn-generate" onclick="generateCompose()">⚡ ولّد docker-compose.yml</button>
+  <div class="output" id="out-compose">
+    <div class="output-header"><span class="output-label">docker-compose.yml</span><button class="copy-btn" onclick="copyCode('code-compose')">📋 نسخ</button></div>
+    <pre class="code-block" id="code-compose"></pre>
+  </div>
+</div>
+
+<div class="workspace" id="ws-nginx">
+  <div class="ws-title">🌐 Nginx Config Generator</div>
+  <div class="form-row"><label>Domain</label><input type="text" id="ng-domain" value="example.com"></div>
+  <div class="form-row"><label>Backend Port</label><input type="text" id="ng-port" value="5000"></div>
+  <div class="form-row"><label>نوع الإعداد</label>
+    <select id="ng-type">
+      <option value="proxy">Reverse Proxy فقط</option>
+      <option value="ssl">Reverse Proxy + SSL</option>
+      <option value="static">Static Files</option>
+    </select>
+  </div>
+  <button class="btn-generate" onclick="generateNginx()">⚡ ولّد nginx.conf</button>
+  <div class="output" id="out-nginx">
+    <div class="output-header"><span class="output-label">nginx.conf</span><button class="copy-btn" onclick="copyCode('code-nginx')">📋 نسخ</button></div>
+    <pre class="code-block" id="code-nginx"></pre>
+  </div>
+</div>
+
+<div class="workspace" id="ws-gitignore">
+  <div class="ws-title">🔧 .gitignore Generator</div>
+  <div class="form-row"><label>نوع المشروع</label>
+    <select id="gi-type">
+      <option value="python">Python</option>
+      <option value="node">Node.js</option>
+      <option value="laravel">Laravel (PHP)</option>
+      <option value="go">Go</option>
+      <option value="devops">DevOps / Infrastructure</option>
+    </select>
+  </div>
+  <button class="btn-generate" onclick="generateGitignore()">⚡ ولّد .gitignore</button>
+  <div class="output" id="out-gitignore">
+    <div class="output-header"><span class="output-label">.gitignore</span><button class="copy-btn" onclick="copyCode('code-gitignore')">📋 نسخ</button></div>
+    <pre class="code-block" id="code-gitignore"></pre>
+  </div>
+</div>
+
+<div class="workspace" id="ws-cicd">
+  <div class="ws-title">🚀 CI/CD Pipeline Generator</div>
+  <div class="form-row"><label>نوع المشروع</label>
+    <select id="ci-lang">
+      <option value="python">Python</option>
+      <option value="node">Node.js</option>
+      <option value="docker">Docker</option>
+    </select>
+  </div>
+  <div class="form-row"><label>نوع الـ Deploy</label>
+    <select id="ci-deploy">
+      <option value="render">Render.com</option>
+      <option value="ssh">SSH (VPS)</option>
+      <option value="docker">Docker Hub</option>
+    </select>
+  </div>
+  <button class="btn-generate" onclick="generateCICD()">⚡ ولّد workflow</button>
+  <div class="output" id="out-cicd">
+    <div class="output-header"><span class="output-label">.github/workflows/deploy.yml</span><button class="copy-btn" onclick="copyCode('code-cicd')">📋 نسخ</button></div>
+    <pre class="code-block" id="code-cicd"></pre>
+  </div>
+</div>
+
+<footer>
+  بُني بـ ❤️ من طرف <a href="https://github.com/zouaghiabderraouf91-commits">Raouf</a> |
+  <a href="https://github.com/zouaghiabderraouf91-commits/devops-tools">GitHub</a>
+</footer>
+
+<script>
+function showTool(name,card){
+  document.querySelectorAll('.workspace').forEach(w=>w.classList.remove('active'));
+  document.querySelectorAll('.tool-card').forEach(c=>c.classList.remove('active'));
+  document.getElementById('ws-'+name).classList.add('active');
+  card.classList.add('active');
+}
+function copyCode(id){
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+  event.target.textContent='✅ تم النسخ';
+  setTimeout(()=>event.target.textContent='📋 نسخ',2000);
+}
+function showOutput(id,code){
+  document.getElementById('code-'+id).textContent=code;
+  document.getElementById('out-'+id).style.display='block';
+}
+function generateDockerfile(){
+  const lang=document.getElementById('df-lang').value;
+  const name=document.getElementById('df-name').value||'myapp';
+  const port=document.getElementById('df-port').value||'8000';
+  const t={
+    python:`FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nEXPOSE ${port}\nCMD ["gunicorn","--workers=2","--bind=0.0.0.0:${port}","${name}:app"]`,
+    node:`FROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --only=production\nCOPY . .\nEXPOSE ${port}\nCMD ["node","index.js"]`,
+    php:`FROM php:8.3-fpm-alpine\nWORKDIR /var/www\nCOPY --from=composer:latest /usr/bin/composer /usr/bin/composer\nCOPY . .\nRUN composer install --no-dev --optimize-autoloader\nEXPOSE ${port}\nCMD ["php-fpm"]`,
+    go:`FROM golang:1.22-alpine AS builder\nWORKDIR /app\nCOPY go.* .\nRUN go mod download\nCOPY . .\nRUN go build -o ${name} .\n\nFROM alpine:latest\nWORKDIR /app\nCOPY --from=builder /app/${name} .\nEXPOSE ${port}\nCMD ["./${name}"]`,
+    java:`FROM maven:3.9-eclipse-temurin-21 AS builder\nWORKDIR /app\nCOPY pom.xml .\nRUN mvn dependency:go-offline\nCOPY src ./src\nRUN mvn package -DskipTests\n\nFROM eclipse-temurin:21-jre-alpine\nWORKDIR /app\nCOPY --from=builder /app/target/*.jar app.jar\nEXPOSE ${port}\nCMD ["java","-jar","app.jar"]`
+  };
+  showOutput('dockerfile',t[lang]);
+}
+function generateCompose(){
+  const name=document.getElementById('dc-name').value||'myproject';
+  const sel=document.getElementById('dc-services');
+  const services=Array.from(sel.selectedOptions).map(o=>o.value);
+  let y=`name: ${name}\n\nservices:`;
+  if(services.includes('app'))y+=`\n  app:\n    build: ./app\n    restart: unless-stopped\n    networks:\n      - internal`;
+  if(services.includes('nginx'))y+=`\n\n  nginx:\n    image: nginx:alpine\n    ports:\n      - "80:80"\n      - "443:443"\n    volumes:\n      - ./nginx/nginx.conf:/etc/nginx/nginx.conf\n    depends_on:\n      - app\n    networks:\n      - internal`;
+  if(services.includes('postgres'))y+=`\n\n  db:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_DB: ${name}_db\n      POSTGRES_USER: \${DB_USER}\n      POSTGRES_PASSWORD: \${DB_PASSWORD}\n    volumes:\n      - postgres_data:/var/lib/postgresql/data\n    networks:\n      - internal`;
+  if(services.includes('redis'))y+=`\n\n  redis:\n    image: redis:7-alpine\n    restart: unless-stopped\n    networks:\n      - internal`;
+  if(services.includes('prometheus'))y+=`\n\n  prometheus:\n    image: prom/prometheus:latest\n    volumes:\n      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml\n      - prometheus_data:/prometheus\n    networks:\n      - internal`;
+  if(services.includes('grafana'))y+=`\n\n  grafana:\n    image: grafana/grafana:latest\n    environment:\n      - GF_SECURITY_ADMIN_PASSWORD=\${GRAFANA_PASSWORD}\n    volumes:\n      - grafana_data:/var/lib/grafana\n    networks:\n      - internal`;
+  y+=`\n\nnetworks:\n  internal:\n    driver: bridge`;
+  const vols=[];
+  if(services.includes('postgres'))vols.push('postgres_data');
+  if(services.includes('prometheus'))vols.push('prometheus_data');
+  if(services.includes('grafana'))vols.push('grafana_data');
+  if(vols.length)y+=`\n\nvolumes:\n${vols.map(v=>`  ${v}:`).join('\n')}`;
+  showOutput('compose',y);
+}
+function generateNginx(){
+  const domain=document.getElementById('ng-domain').value||'example.com';
+  const port=document.getElementById('ng-port').value||'5000';
+  const type=document.getElementById('ng-type').value;
+  let c=`events {\n    worker_connections 1024;\n}\n\nhttp {\n    server_tokens off;\n    gzip on;\n`;
+  if(type==='proxy'){c+=`\n    upstream app { server app:${port}; }\n\n    server {\n        listen 80;\n        server_name ${domain};\n        location / {\n            proxy_pass http://app;\n            proxy_set_header Host $host;\n            proxy_set_header X-Real-IP $remote_addr;\n        }\n    }\n}`;}
+  else if(type==='ssl'){c+=`\n    upstream app { server app:${port}; }\n\n    server {\n        listen 80;\n        server_name ${domain};\n        return 301 https://$host$request_uri;\n    }\n\n    server {\n        listen 443 ssl;\n        server_name ${domain};\n        ssl_certificate /etc/nginx/certs/${domain}.crt;\n        ssl_certificate_key /etc/nginx/certs/${domain}.key;\n        ssl_protocols TLSv1.2 TLSv1.3;\n        add_header Strict-Transport-Security "max-age=31536000" always;\n        add_header X-Frame-Options "SAMEORIGIN";\n        add_header X-Content-Type-Options "nosniff";\n        location / {\n            proxy_pass http://app;\n            proxy_set_header Host $host;\n            proxy_set_header X-Real-IP $remote_addr;\n            proxy_set_header X-Forwarded-Proto https;\n        }\n    }\n}`;}
+  else{c+=`\n    server {\n        listen 80;\n        server_name ${domain};\n        root /var/www/html;\n        index index.html;\n        location / { try_files $uri $uri/ /index.html; }\n    }\n}`;}
+  showOutput('nginx',c);
+}
+function generateGitignore(){
+  const t={
+    python:`# Python\n__pycache__/\n*.py[cod]\n.env\n.venv/\nvenv/\n*.egg-info/\ndist/\nbuild/\n.pytest_cache/\n*.log`,
+    node:`# Node.js\nnode_modules/\nnpm-debug.log\n.env\n.env.local\ndist/\nbuild/\n*.log`,
+    laravel:`# Laravel\n/vendor/\n/node_modules/\n.env\n.env.backup\n/public/hot\n/storage/*.key\n*.log`,
+    go:`# Go\n*.exe\n*.dll\n*.so\n*.test\n*.out\nvendor/\n.env`,
+    devops:`# DevOps\n.env\n*.pem\n*.key\n*.crt\ncerts/\nsecrets/\n*.tfstate\n*.tfstate.backup\n.terraform/\n*.log\nlogs/\nbackups/`
+  };
+  showOutput('gitignore',t[document.getElementById('gi-type').value]);
+}
+function generateCICD(){
+  const lang=document.getElementById('ci-lang').value;
+  const deploy=document.getElementById('ci-deploy').value;
+  let y=`name: CI/CD Pipeline\n\non:\n  push:\n    branches: [main]\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n`;
+  if(lang==='python')y+=`      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: pip install -r requirements.txt\n      - run: pytest\n`;
+  if(lang==='node')y+=`      - uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n      - run: npm ci\n      - run: npm test\n`;
+  if(lang==='docker')y+=`      - run: docker build -t myapp .\n`;
+  y+=`\n  deploy:\n    needs: test\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n`;
+  if(deploy==='ssh')y+=`      - name: Deploy via SSH\n        uses: appleboy/ssh-action@v1\n        with:\n          host: \${{ secrets.SSH_HOST }}\n          username: \${{ secrets.SSH_USER }}\n          key: \${{ secrets.SSH_PRIVATE_KEY }}\n          script: |\n            cd ~/projects/myapp\n            git pull origin main\n            docker compose down\n            docker compose up -d --build`;
+  else if(deploy==='render')y+=`      - name: Deploy to Render\n        run: curl -X POST \${{ secrets.RENDER_DEPLOY_HOOK }}`;
+  else y+=`      - uses: docker/login-action@v3\n        with:\n          username: \${{ secrets.DOCKER_USER }}\n          password: \${{ secrets.DOCKER_TOKEN }}\n      - run: |\n          docker build -t \${{ secrets.DOCKER_USER }}/myapp:latest .\n          docker push \${{ secrets.DOCKER_USER }}/myapp:latest`;
+  showOutput('cicd',y);
+}
+</script>
+</body>
+</html>
+
